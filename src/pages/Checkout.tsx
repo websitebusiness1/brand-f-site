@@ -5,6 +5,7 @@ import { useCart } from '@/lib/cart';
 import { useCartSync } from '@/lib/useCartSync';
 import { errorMessage, formatPHP } from '@/lib/format';
 import { METHOD_LABELS } from '@/lib/orders';
+import { PROVINCES, PROVINCE_REGION } from '@/lib/provinces';
 import { useSite, STORE_SLUG } from '@/site/SiteProvider';
 
 export default function Checkout() {
@@ -24,9 +25,15 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fee = settings?.shipping_fee ?? 0;
+  const [province, setProvince] = useState('');
+  const region = PROVINCE_REGION[province] ?? '';
+  const regionFees = settings?.region_shipping_fees ?? {};
+  const byRegion = Object.keys(regionFees).length > 0;
+  const fee = regionFees[region] ?? settings?.shipping_fee ?? 0;
   const threshold = settings?.free_shipping_threshold;
-  const shipping = threshold != null && cart.subtotal >= threshold ? 0 : fee;
+  const freeByTotal = threshold != null && cart.subtotal >= threshold;
+  const shipping = freeByTotal ? 0 : fee;
+  const needRegion = byRegion && !region && !freeByTotal;
   const manual = method !== 'cod';
   const instructions = settings?.payment_instructions?.[method];
 
@@ -38,7 +45,7 @@ export default function Checkout() {
     const { data, error: err } = await supabase.rpc('place_order', {
       p_store_slug: STORE_SLUG,
       p_customer_name: name, p_customer_email: email, p_customer_phone: phone,
-      p_delivery_address: address, p_notes: orderNotes.trim() || null, p_payment_method: method,
+      p_delivery_address: byRegion ? `${address.trim()}, ${province}` : address, ...(byRegion ? { p_region: region } : {}), p_notes: orderNotes.trim() || null, p_payment_method: method,
       p_items: cart.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
     });
     setBusy(false);
@@ -75,7 +82,16 @@ export default function Checkout() {
               <div><label htmlFor="c-email" className="mb-1.5 block text-sm">Email</label><input id="c-email" type="email" required autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
               <div><label htmlFor="c-phone" className="mb-1.5 block text-sm">Mobile number</label><input id="c-phone" type="tel" required autoComplete="tel" inputMode="tel" maxLength={25} placeholder="09XX XXX XXXX" className="field" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
             </div>
-            <div><label htmlFor="c-addr" className="mb-1.5 block text-sm">Delivery address</label><textarea id="c-addr" required rows={3} autoComplete="street-address" maxLength={500} placeholder="House no., street, barangay, city, province, postal code" className="field" value={address} onChange={(e) => setAddress(e.target.value)} /></div>
+            {byRegion && (
+              <div>
+                <label htmlFor="c-province" className="mb-1.5 block text-sm">Province</label>
+                <select id="c-province" required autoComplete="address-level1" className="field" value={province} onChange={(e) => setProvince(e.target.value)}>
+                  <option value="" className="text-black">Choose your province</option>
+                  {PROVINCES.map((p) => <option key={p} value={p} className="text-black">{p}</option>)}
+                </select>
+              </div>
+            )}
+            <div><label htmlFor="c-addr" className="mb-1.5 block text-sm">Delivery address</label><textarea id="c-addr" required rows={3} autoComplete="street-address" maxLength={470} placeholder="House no., street, barangay, city, province, postal code" className="field" value={address} onChange={(e) => setAddress(e.target.value)} /></div>
             <div><label htmlFor="c-notes" className="mb-1.5 block text-sm">Order notes (optional)</label><textarea id="c-notes" rows={2} maxLength={1000} className="field" value={orderNotes} onChange={(e) => setOrderNotes(e.target.value)} /></div>
           </fieldset>
 
@@ -104,7 +120,7 @@ export default function Checkout() {
           </ul>
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPHP(cart.subtotal)}</dd></div>
-            <div className="flex justify-between"><dt>Shipping</dt><dd>{shipping === 0 ? 'Free' : formatPHP(shipping)}</dd></div>
+            <div className="flex justify-between"><dt>Shipping</dt><dd>{needRegion ? 'Choose your province' : shipping === 0 ? 'Free' : formatPHP(shipping)}</dd></div>
             <div className="flex justify-between border-t border-white/15 pt-3 text-lg font-semibold"><dt>Total</dt><dd>{formatPHP(cart.subtotal + shipping)}</dd></div>
           </dl>
           <p className="mt-2 text-xs text-white/50">Prices and stock are confirmed when you place the order.</p>

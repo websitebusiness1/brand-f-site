@@ -104,7 +104,7 @@ export interface StoreSettings {
   hero_heading: string | null;
   hero_subheading: string | null;
   shipping_fee: number;
-  free_shipping_threshold: number | null;
+  free_shipping_threshold: number | null; region_shipping_fees?: Record<string, number>;
   payment_methods: string[];
   payment_instructions: Record<string, string>;
 }
