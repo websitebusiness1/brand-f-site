@@ -6,11 +6,14 @@ const lum = (hex: string) => {
 };
 const ratio = (a: string, b: string) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 
-/** The brand's accent color, used for highlights. A strict #rrggbb only, and never one that is hard to read on black. */
+/**
+ * The brand's accent color. Filled areas (sale badges, buttons) use exactly what was picked, with black or white
+ * text on top. Accent-colored text and outlines sit on black, so very dark colors fall back to off-white there.
+ */
 export function applyAccent(raw: unknown) {
   const root = document.documentElement.style;
-  const ok = typeof raw === 'string' && HEX.test(raw) && ratio(raw, '#000000') >= 4.5;
-  const accent = ok ? (raw as string).toLowerCase() : '#f4f4f2';
+  const accent = typeof raw === 'string' && HEX.test(raw) ? raw.toLowerCase() : '#f4f4f2';
   root.setProperty('--accent', accent);
+  root.setProperty('--accent-text', ratio(accent, '#000000') >= 3 ? accent : '#f4f4f2');
   root.setProperty('--on-accent', ratio(accent, '#ffffff') >= ratio(accent, '#000000') ? '#ffffff' : '#000000');
 }

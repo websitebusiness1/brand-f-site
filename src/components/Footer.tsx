@@ -22,6 +22,8 @@ export default function Footer() {
         <div>
           <p className={col}>Info</p>
           <ul className="space-y-2">
+            <li><Link className={a} to="/about">About us</Link></li>
+            <li><Link className={a} to="/size-chart">Size chart</Link></li>
             <li><Link className={a} to="/shipping">Shipping &amp; payment</Link></li>
             <li><Link className={a} to="/contact">Contact</Link></li>
           </ul>

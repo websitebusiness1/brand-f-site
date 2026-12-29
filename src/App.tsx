@@ -13,6 +13,9 @@ import { LookbookDetail, LookbookIndex } from '@/pages/Lookbooks';
 import { useSite } from '@/site/SiteProvider';
 import { ContactPage, ShippingPage } from '@/pages/Info';
 
+import ContentPage from '@/pages/ContentPage';
+import { isAbout, isSizeChart } from '@/lib/pages';
+
 function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-4 py-32 text-center">
@@ -46,6 +49,8 @@ export default function App() {
           <Route path="/videos" element={<Videos />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/shipping" element={<ShippingPage />} />
+          <Route path="/about" element={<ContentPage title="About us" match={isAbout} />} />
+          <Route path="/size-chart" element={<ContentPage title="Size chart" match={isSizeChart} />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/order/:orderReference" element={<Confirmation />} />
           <Route path="*" element={<NotFound />} />

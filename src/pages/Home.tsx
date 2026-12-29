@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { publicImageUrl } from '@/lib/storage';
 import type { HomepageSection } from '@/lib/types';
 import { useSite } from '@/site/SiteProvider';
+import { isAbout, isOwnPage } from '@/lib/pages';
 import Sections from '@/components/Sections';
 
 const base = { body: null, image_path: null, image_alt: null, button_label: null, link_url: null, sort_order: 0 };
@@ -21,10 +22,11 @@ export default function Home() {
     return list;
   }, [settings, store.name, lookbooks.length, videos.length]);
 
-  const published = sections.length > 0;
+  const home = sections.filter((s) => !isOwnPage(s));
+  const published = home.some((s) => !isAbout(s));
   return (
     <div>
-      <Sections sections={published ? sections : fallback} heroImageUrl={published ? null : publicImageUrl(store.banner_path)} />
+      <Sections sections={published ? home : fallback} heroImageUrl={published ? null : publicImageUrl(store.banner_path)} />
       {catalogError ? (
         <p className="mx-auto max-w-xl px-4 py-24 text-center text-white/70">We couldn’t load the products right now. Please refresh in a moment.</p>
       ) : !published && products.length === 0 ? (

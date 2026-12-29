@@ -19,7 +19,7 @@
   h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 400; text-transform: uppercase; line-height: 1.02; }
   header nav a, header nav button, [aria-label='Menu'] a, [aria-label='Menu'] button, .row-link, footer nav a, .nav-font { font-family: var(--font-nav); }
   .btn, .btn-accent, .btn-line, .size, .pill, .eyebrow { font-family: var(--font-button); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent-text, var(--accent)); outline-offset: 3px; }
   ::selection { background: var(--accent); color: var(--on-accent); }
   input, select, textarea, button { letter-spacing: inherit; }
 }
@@ -40,7 +40,7 @@
   .row-link { @apply flex items-center justify-between border-b border-white/70 py-6 text-lg uppercase tracking-[0.14em]; }
 }
 
-.text-accent { color: var(--accent); }
+.text-accent { color: var(--accent-text, var(--accent)); }
 .bg-accent { background: var(--accent); color: var(--on-accent); }
 
 /* Scroll reveal */
@@ -71,3 +71,5 @@
   html { scroll-behavior: auto; }
   * { transition-duration: 0.01ms !important; }
 }
+
+@font-face { font-family: 'Cloister Black'; src: url('/fonts/CloisterBlack.ttf') format('truetype'); font-display: swap; }

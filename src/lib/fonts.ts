@@ -1,9 +1,11 @@
 // Curated Google Fonts. Only these can be chosen, and each lists the weights that really exist
 // (asking Google for a weight a font doesn't have makes the whole request fail).
-export interface FontDef { family: string; weights: number[]; group: 'Display' | 'Sans-serif' | 'Serif' }
+export interface FontDef { family: string; weights: number[]; group: 'Old English' | 'Display' | 'Sans-serif' | 'Serif'; local?: boolean }
 
 const W4 = [400, 500, 600, 700];
 export const FONTS: FontDef[] = [
+  // Self-hosted from /fonts (see @font-face in index.css), not Google Fonts.
+  { family: 'Cloister Black', weights: [400], group: 'Old English', local: true },
   { family: 'Anton', weights: [400], group: 'Display' },
   { family: 'Bebas Neue', weights: [400], group: 'Display' },
   { family: 'Archivo Black', weights: [400], group: 'Display' },
@@ -51,7 +53,7 @@ export const findFont = (family: string) => FONTS.find((f) => f.family === famil
 export const weightsFor = (f: FontDef) => f.weights.join(';');
 
 export function googleFontsUrl(families: string[]): string | null {
-  const defs = Array.from(new Set(families)).map(findFont).filter((f): f is FontDef => Boolean(f));
+  const defs = Array.from(new Set(families)).map(findFont).filter((f): f is FontDef => Boolean(f) && !f!.local);
   if (defs.length === 0) return null;
   const parts = defs.map((f) => `family=${encodeURIComponent(f.family).replace(/%20/g, '+')}:wght@${weightsFor(f)}`);
   return `https://fonts.googleapis.com/css2?${parts.join('&')}&display=swap`;

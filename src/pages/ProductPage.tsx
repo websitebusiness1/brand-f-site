@@ -86,7 +86,10 @@ export default function ProductPage() {
             <div className="mt-8 space-y-6">
               {sizes.length > 0 && (
                 <div role="radiogroup" aria-label="Size">
-                  <p className="eyebrow mb-3">Size{size ? ` — ${size}` : ''}</p>
+                  <div className="mb-3 flex items-center justify-between gap-4">
+                    <p className="eyebrow">Size{size ? ` — ${size}` : ''}</p>
+                    <Link to="/size-chart" className="text-xs underline underline-offset-4">Size chart</Link>
+                  </div>
                   <div className="flex flex-wrap gap-2">{sizes.map((s) => <button key={s} type="button" role="radio" aria-checked={size === s} disabled={!sizeOk(s)} className="size" onClick={() => setSize(s)}>{s}</button>)}</div>
                 </div>
               )}

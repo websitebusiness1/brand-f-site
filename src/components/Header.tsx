@@ -11,7 +11,7 @@ import { ArrowIcon, BackIcon, CartIcon, CloseIcon, FacebookIcon, InstagramIcon, 
 export default function Header() {
   const { store, settings, products, lookbooks, videos, openCart } = useSite();
   const { count } = useCart();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const [menu, setMenu] = useState<'closed' | 'main' | 'shop'>('closed');
   const [searching, setSearching] = useState(false);
   const logo = publicImageUrl(store.logo_path);
@@ -19,7 +19,7 @@ export default function Header() {
   const fb = safeUrl(store.social_links?.facebook);
   const ig = safeUrl(store.social_links?.instagram);
 
-  useEffect(() => { setMenu('closed'); setSearching(false); }, [pathname]);
+  useEffect(() => { setMenu('closed'); setSearching(false); }, [pathname, search]);
   useEffect(() => {
     const lock = menu !== 'closed' || searching;
     document.body.style.overflow = lock ? 'hidden' : '';
@@ -66,6 +66,7 @@ export default function Header() {
               <NavLink to="/shop?c=new" className={link}>New</NavLink>
               {lookbooks.length > 0 && <NavLink to="/lookbook" className={link}>Lookbook</NavLink>}
               {videos.length > 0 && <NavLink to="/videos" className={link}>Videos</NavLink>}
+              <NavLink to="/about" className={link}>About</NavLink>
               <NavLink to="/contact" className={link}>Contact</NavLink>
             </nav>
           </div>
@@ -78,13 +79,15 @@ export default function Header() {
             <button type="button" className="p-2" onClick={() => setMenu('closed')} aria-label="Close menu"><CloseIcon /></button>
             {cartButton}
           </div>
-          <nav aria-label="Menu" className="mr-6 mt-16 sm:mr-auto sm:max-w-xl">
+          <nav aria-label="Menu" className="mr-6 mt-16 sm:mr-auto sm:max-w-xl" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu('closed'); }}>
             {menu === 'main' ? (
               <ul>
                 <li><button type="button" className="row-link w-full px-3 text-left" onClick={() => setMenu('shop')}>Shop <ArrowIcon /></button></li>
                 <li><Link to="/shop?c=new" className="row-link px-3">What’s new?</Link></li>
                 {lookbooks.length > 0 && <li><Link to="/lookbook" className="row-link px-3">Lookbook</Link></li>}
                 {videos.length > 0 && <li><Link to="/videos" className="row-link px-3">Videos</Link></li>}
+                <li><Link to="/about" className="row-link px-3">About us</Link></li>
+                <li><Link to="/size-chart" className="row-link px-3">Size chart</Link></li>
                 <li><Link to="/shipping" className="row-link px-3">Shipping &amp; payment</Link></li>
                 <li><Link to="/contact" className="row-link px-3">Contact</Link></li>
               </ul>
