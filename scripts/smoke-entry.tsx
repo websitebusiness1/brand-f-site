@@ -19,7 +19,7 @@ const fullSections: any[] = [
   { ...base, id: 'h', type: 'hero', title: 'New drop', body: 'Out now', button_label: 'Shop', link_url: '/shop', config: { video_path: 's1/hero.mp4' } },
   { ...base, id: 'b1', type: 'banner', title: 'FREE SHIPPING THIS WEEK' },
   { ...base, id: 'b2', type: 'banner', title: 'Campaign', body: 'Story', image_path: 's1/c.webp', button_label: 'Go', link_url: 'https://example.com' },
-  { ...base, id: 't', type: 'text', title: 'About', body: 'We make clothes.', image_path: 's1/t.webp', button_label: 'More', link_url: '/contact' },
+  { ...base, id: 't', type: 'text', title: 'About', body: 'We make clothes.', image_path: 's1/t.webp', button_label: 'More', link_url: '/contact', config: { show_on_home: true } },
   { ...base, id: 'p', type: 'products', title: 'Picks', config: { mode: 'selected', limit: 4, product_ids: ['p2', 'p1', 'nope'] } },
   { ...base, id: 'c', type: 'collections', title: 'Collections' },
   { ...base, id: 'lb', type: 'lookbook', title: 'Lookbook', config: { limit: 3 } },

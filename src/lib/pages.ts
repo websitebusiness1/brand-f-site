@@ -4,5 +4,5 @@ import type { HomepageSection } from '@/lib/types';
 const titled = (re: RegExp) => (s: HomepageSection) => s.type === 'text' && re.test((s.title ?? '').trim());
 export const isAbout = titled(/^about/i);
 export const isSizeChart = titled(/size\s*(chart|guide)/i);
-// An About section alone must not replace the default homepage.
-export const isOwnPage = (s: HomepageSection) => isSizeChart(s);
+// Size charts never sit on the homepage; About does only when the admin chose that.
+export const isOwnPage = (s: HomepageSection) => isSizeChart(s) || (isAbout(s) && s.config.show_on_home !== true);
